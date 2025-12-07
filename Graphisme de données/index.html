@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Évolution des couleurs de voitures (1950-2025)</title>
+<style>
+body {
+  font-family: Helvetica, Arial, sans-serif;
+  background: #ffffff;
+  color: #000000;
+  text-align: center;
+  padding: 20px;
+}
+h1 { color: #333333; }
+p {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  max-width: 800px;
+  margin: 10px auto 20px auto;
+  line-height: 1.5;
+  color: #222222;
+}
+.controls {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 16px;
+}
+.btn {
+  border: none; padding: 12px 16px; border-radius: 8px; cursor: pointer;
+  font-family: Helvetica, Arial, sans-serif; font-weight: 500; color: #000000;
+  display: flex; align-items: center; justify-content: center;
+  min-width: 80px; min-height: 40px;
+}
+.btn span { width: 20px; height: 20px; display: inline-block; margin-right: 6px; border-radius:4px; }
+.btn:hover { transform: scale(1.05); transition: 0.2s; }
+.chart-container { width: 90%; margin:auto; }
+svg { width: 100%; max-width: 900px; height: 450px; background:#f5f5f5; border-radius:12px; }
+.curve { fill:none; stroke-width:3; stroke-linecap:round; transition: all 0.3s ease; }
+.highlighted { stroke-width:8; opacity:1; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+.muted { stroke-width:2; opacity:0.15; }
+
+/* Mini-histogramme */
+.mini-histogram-container {
+  width: 90%;
+  margin: 20px auto 40px auto;
+  text-align: center;
+}
+.bar {
+  transition: height 0.5s ease;
+}
+.bar-label {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  fill: #555;
+  text-anchor: middle;
+}
+</style>
+</head>
+<body>
+
+<h1>Évolution interactive des couleurs de voitures (1950 → 2025)</h1>
+
+<p>
+Ce graphique représente l'évolution approximative de la popularité des différentes couleurs de voitures sur les décennies,
+de 1950 à 2025. Les données sont illustratives et montrent comment certaines couleurs ont diminué tandis que d'autres ont gagné en popularité.
+Cliquez sur une couleur pour mettre en évidence sa courbe sur le graphique.
+</p>
+
+<div class="controls">
+  <button class="btn" data-color="rouge"><span style="background:#ff3333"></span>Rouge</button>
+  <button class="btn" data-color="gris"><span style="background:#cccccc"></span>Gris</button>
+  <button class="btn" data-color="bleu"><span style="background:#3399ff"></span>Bleu</button>
+  <button class="btn" data-color="noir"><span style="background:#000000"></span>Noir</button>
+  <button class="btn" data-color="jaune"><span style="background:#ffdd33"></span>Jaune</button>
+  <button class="btn" data-color="vert"><span style="background:#33cc33"></span>Vert</button>
+  <button class="btn" data-color="marron"><span style="background:#996633"></span>Marron</button>
+  <button class="btn" data-color="orange"><span style="background:#ff6600"></span>Orange</button>
+  <button class="btn" data-color="violet"><span style="background:#9933ff"></span>Violet</button>
+  <button class="btn" id="resetBtn" style="background:#777777;">Réinitialiser</button>
+</div>
+
+<div class="chart-container">
+<svg id="chart" viewBox="0 0 800 400">
+  <!-- Axes -->
+  <line x1="50" y1="350" x2="750" y2="350" stroke="#888" stroke-width="2"/>
+  <line x1="50" y1="50" x2="50" y2="350" stroke="#888" stroke-width="2"/>
+  <!-- Années -->
+  <text x="50" y="370" fill="#555" font-size="12">1950</text>
+  <text x="130" y="370" fill="#555" font-size="12">1960</text>
+  <text x="210" y="370" fill="#555" font-size="12">1970</text>
+  <text x="290" y="370" fill="#555" font-size="12">1980</text>
+  <text x="370" y="370" fill="#555" font-size="12">1990</text>
+  <text x="450" y="370" fill="#555" font-size="12">2000</text>
+  <text x="530" y="370" fill="#555" font-size="12">2010</text>
+  <text x="610" y="370" fill="#555" font-size="12">2020</text>
+  <text x="690" y="370" fill="#555" font-size="12">2025</text>
+
+  <!-- Courbes -->
+  <polyline id="rouge" class="curve" stroke="#ff3333" points="50,100 130,110 210,120 290,150 370,180 450,200 530,220 610,230 690,240"/>
+  <polyline id="gris" class="curve" stroke="#cccccc" points="50,300 130,280 210,260 290,240 370,220 450,200 530,180 610,160 690,150"/>
+  <polyline id="bleu" class="curve" stroke="#3399ff" points="50,260 130,250 210,240 290,230 370,220 450,210 530,200 610,190 690,180"/>
+  <polyline id="noir" class="curve" stroke="#000000" points="50,200 130,205 210,210 290,215 370,220 450,225 530,230 610,235 690,240"/>
+  <polyline id="jaune" class="curve" stroke="#ffdd33" points="50,280 130,270 210,265 290,260 370,250 450,245 530,240 610,235 690,230"/>
+  <polyline id="vert" class="curve" stroke="#33cc33" points="50,320 130,310 210,300 290,290 370,280 450,270 530,260 610,250 690,240"/>
+  <polyline id="marron" class="curve" stroke="#996633" points="50,340 130,330 210,320 290,310 370,300 450,290 530,280 610,270 690,260"/>
+  <polyline id="orange" class="curve" stroke="#ff6600" points="50,350 130,340 210,330 290,320 370,310 450,300 530,290 610,280 690,270"/>
+  <polyline id="violet" class="curve" stroke="#9933ff" points="50,340 130,335 210,330 290,325 370,320 450,315 530,310 610,305 690,300"/>
+</svg>
+
+<!-- Mini-histogramme dynamique -->
+<div class="mini-histogram-container">
+  <h2 style="font-family:Helvetica, Arial, sans-serif; font-weight:500; color:#333;">Schéma approximatif de voitures par couleur</h2>
+  <svg id="miniHistogram" viewBox="0 0 800 200" style="width:100%; max-width:900px; height:200px; background:#f5f5f5; border-radius:12px;">
+    <!-- Les barres seront générées par JavaScript -->
+  </svg>
+</div>
+
+</div> <!-- fin chart-container -->
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const colors = ['rouge','gris','bleu','noir','jaune','vert','marron','orange','violet'];
+  const curves = {};
+  colors.forEach(c => curves[c] = document.getElementById(c));
+
+  function highlight(color){
+    colors.forEach(c=>{
+      if(c===color){ 
+        curves[c].classList.add('highlighted'); 
+        curves[c].classList.remove('muted'); 
+      } else { 
+        curves[c].classList.remove('highlighted'); 
+        curves[c].classList.add('muted'); 
+      }
+    });
+  }
+
+  function resetCurves(){
+    colors.forEach(c=>{
+      curves[c].classList.remove('highlighted','muted');
+    });
+  }
+
+  document.querySelectorAll('[data-color]').forEach(btn=>{
+    btn.addEventListener('click',()=>highlight(btn.dataset.color));
+  });
+
+  document.getElementById('resetBtn').addEventListener('click',resetCurves);
+
+  // --- Mini-histogramme dynamique ---
+  const histogramData = {
+    1950:{rouge:40, gris:10, bleu:15, noir:20, jaune:10, vert:3, marron:1, orange:0, violet:1},
+    1960:{rouge:35, gris:15, bleu:18, noir:20, jaune:7, vert:3, marron:1, orange:1, violet:0},
+    1970:{rouge:30, gris:20, bleu:20, noir:15, jaune:7, vert:5, marron:2, orange:1, violet:0},
+    1980:{rouge:25, gris:25, bleu:18, noir:15, jaune:5, vert:7, marron:3, orange:1, violet:1},
+    1990:{rouge:20, gris:30, bleu:20, noir:15, jaune:5, vert:7, marron:2, orange:1, violet:0},
+    2000:{rouge:15, gris:35, bleu:18, noir:15, jaune:5, vert:7, marron:3, orange:1, violet:1},
+    2010:{rouge:10, gris:40, bleu:15, noir:15, jaune:5, vert:7, marron:5, orange:2, violet:1},
+    2020:{rouge:5, gris:45, bleu:10, noir:15, jaune:5, vert:10, marron:5, orange:3, violet:2},
+    2025:{rouge:3, gris:50, bleu:8, noir:15, jaune:4, vert:10, marron:5, orange:3, violet:2}
+  };
+
+  const miniSVG = document.getElementById('miniHistogram');
+  const barWidth = 60;
+  const gap = 10;
+
+  // Initialisation des barres
+  colors.forEach((color,i)=>{
+    const rect = document.createElementNS("http://www.w3.org/2000/svg",'rect');
+    rect.setAttribute('id','bar-'+color);
+    rect.setAttribute('x', 50 + i*(barWidth+gap));
+    rect.setAttribute('y',150);
+    rect.setAttribute('width',barWidth);
+    rect.setAttribute('height',0);
+    rect.setAttribute('fill',curves[color].getAttribute('stroke'));
+    rect.classList.add('bar');
+    miniSVG.appendChild(rect);
+
+    const label = document.createElementNS("http://www.w3.org/2000/svg",'text');
+    label.setAttribute('x', 50 + i*(barWidth+gap) + barWidth/2);
+    label.setAttribute('y',170);
+    label.classList.add('bar-label');
+    label.textContent = color.charAt(0).toUpperCase() + color.slice(1);
+    miniSVG.appendChild(label);
+  });
+
+  function updateHistogram(year){
+    const data = histogramData[year];
+    colors.forEach((color)=>{
+      const rect = document.getElementById('bar-'+color);
+      if(rect && data){
+        const height = data[color]*2; // facteur pour adapter la taille
+        rect.setAttribute('y',150-height);
+        rect.setAttribute('height',height);
+      }
+    });
+  }
+
+  // Initialisation : afficher l'année 1950
+  updateHistogram(1950);
+
+});
+</script>
+
+<section style="background:#f0f0f0; padding:60px 20px;">
+  <h2 style="font-family:Helvetica; font-weight:600; font-size:28px; color:#333;">Couleur la plus vendue par année</h2>
+
+  <div class="dominant-colors" style="display:flex; flex-wrap:wrap; justify-content:center; gap:30px; margin-top:40px;">
+
+    <!-- 1930 -->
+    <div style="background:#ff3333; width:150px; height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; font-family:Helvetica; font-weight:600; font-size:18px; border-radius:16px; box-shadow:0 6px 12px rgba(0,0,0,0.2);">
+      <span>1930</span>
+      <span>Rouge</span>
+    </div>
+
+    <!-- 1950 -->
+    <div style="background:#cccccc; width:150px; height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:black; font-family:Helvetica; font-weight:600; font-size:18px; border-radius:16px; box-shadow:0 6px 12px rgba(0,0,0,0.2);">
+      <span>1950</span>
+      <span>Gris</span>
+    </div>
+
+    <!-- 1980 -->
+    <div style="background:#3399ff; width:150px; height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; font-family:Helvetica; font-weight:600; font-size:18px; border-radius:16px; box-shadow:0 6px 12px rgba(0,0,0,0.2);">
+      <span>1980</span>
+      <span>Bleu</span>
+    </div>
+
+    <!-- 2000 -->
+    <div style="background:#000000; width:150px; height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; font-family:Helvetica; font-weight:600; font-size:18px; border-radius:16px; box-shadow:0 6px 12px rgba(0,0,0,0.2);">
+      <span>2000</span>
+      <span>Noir</span>
+    </div>
+
+    <!-- 2015 -->
+    <div style="background:#ffdd33; width:150px; height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:black; font-family:Helvetica; font-weight:600; font-size:18px; border-radius:16px; box-shadow:0 6px 12px rgba(0,0,0,0.2);">
+      <span>2015</span>
+      <span>Jaune</span>
+    </div>
+
+    <!-- 2025 -->
+    <div style="background:#33cc33; width:150px; height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; font-family:Helvetica; font-weight:600; font-size:18px; border-radius:16px; box-shadow:0 6px 12px rgba(0,0,0,0.2);">
+      <span>2025</span>
+      <span>Vert</span>
+    </div>
+
+  </div>
+</section>
+
+<section style="background:#fff8e7; padding:60px 20px;">
+  <h2 style="font-family:Helvetica; font-weight:600; font-size:28px; color:#333; text-align:center;">Voitures historiques par période</h2>
+
+  <div class="car-images" style="display:flex; flex-wrap:wrap; justify-content:center; gap:30px; margin-top:40px;">
+
+    <!-- 1930 -->
+    <div style="text-align:center; width:180px;">
+      <img src="voiture rouge.jpg" alt="Voiture rouge 1930" style="width:180px; height:auto; border-radius:12px; box-shadow:0 6px 12px rgba(0,0,0,0.2);"/>
+      <p style="font-family:Helvetica; font-weight:500; font-size:16px; margin-top:8px; color:#333;">1930 - Rouge</p>
+    </div>
+
+    <!-- 1950 -->
+    <div style="text-align:center; width:180px;">
+      <img src="voiture grise.jpg" alt="Voiture grise 1950" style="width:180px; height:auto; border-radius:12px; box-shadow:0 6px 12px rgba(0,0,0,0.2);"/>
+      <p style="font-family:Helvetica; font-weight:500; font-size:16px; margin-top:8px; color:#333;">1950 - Gris</p>
+    </div>
+
+    <!-- 1980 -->
+    <div style="text-align:center; width:180px;">
+      <img src="voiture bleu.jpg" alt="Voiture bleue 1980" style="width:180px; height:auto; border-radius:12px; box-shadow:0 6px 12px rgba(0,0,0,0.2);"/>
+      <p style="font-family:Helvetica; font-weight:500; font-size:16px; margin-top:8px; color:#333;">1980 - Bleu</p>
+    </div>
+
+    <!-- 2000 -->
+    <div style="text-align:center; width:180px;">
+      <img src="voiture noir.jpg" alt="Voiture noire 2000" style="width:180px; height:auto; border-radius:12px; box-shadow:0 6px 12px rgba(0,0,0,0.2);"/>
+      <p style="font-family:Helvetica; font-weight:500; font-size:16px; margin-top:8px; color:#333;">2000 - Noir</p>
+    </div>
+
+    <!-- 2015 -->
+    <div style="text-align:center; width:180px;">
+      <img src="voiture jaune.jpg" alt="Voiture jaune 2015" style="width:180px; height:auto; border-radius:12px; box-shadow:0 6px 12px rgba(0,0,0,0.2);"/>
+      <p style="font-family:Helvetica; font-weight:500; font-size:16px; margin-top:8px; color:#333;">2015 - Jaune</p>
+    </div>
+
+    <!-- 2025 -->
+    <div style="text-align:center; width:180px;">
+      <img src="voiture verte.jpg" alt="Voiture verte 2025" style="width:180px; height:auto; border-radius:12px; box-shadow:0 6px 12px rgba(0,0,0,0.2);"/>
+      <p style="font-family:Helvetica; font-weight:500; font-size:16px; margin-top:8px; color:#333;">2025 - Vert</p>
+    </div>
+
+  </div>
+</section>
+
+<section style="background:#ffffff; padding:60px 20px;">
+  <h2 style="font-family:Helvetica; font-weight:600; font-size:28px; color:#333; text-align:center;">Pourquoi certaines couleurs ont été populaires ?</h2>
+
+  <div style="max-width:900px; margin:40px auto; font-family:Helvetica; font-size:16px; color:#333; line-height:1.6; text-align:left;">
+    
+    <p><strong>Mode et design :</strong> Les couleurs vives comme le rouge et le jaune étaient très populaires dans les années 1930 et 1950 car elles reflétaient l’optimisme et le style de l’époque. Les voitures étaient souvent un symbole de statut et d’élégance.</p>
+    
+    <p><strong>Technologie et peinture :</strong> L’apparition des peintures métalliques et des vernis plus résistants a permis aux couleurs sobres comme le gris, le noir et le bleu de dominer à partir des années 1980. La production de masse a favorisé les couleurs standardisées.</p>
+    
+    <p><strong>Tendances culturelles :</strong> Les couleurs reflètent également la culture et les préférences sociétales. Par exemple, dans les années 2010 et 2020, les tons neutres et naturels (gris, blanc, vert) deviennent populaires, correspondant à un style minimaliste et écoresponsable.</p>
+
+    <div style="display:flex; justify-content:center; gap:40px; margin-top:30px;">
+      
+    </div>
+
+  </div>
+</section>
+
+</body>
+</html>
+
